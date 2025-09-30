@@ -1,0 +1,137 @@
+<main class="bg-gray-900 min-h-screen text-white font-sans p-4 sm:p-8">
+  <div class="max-w-4xl mx-auto">
+    <header class="text-center mb-8">
+      <h1 class="text-4xl sm:text-5xl font-bold text-pink-400 mb-2">FantasyMatch</h1>
+      <p class="text-lg text-gray-300">Discover your shared desires.</p>
+    </header>
+
+    @if (!analysis()) {
+      <section class="bg-gray-800 p-6 rounded-lg shadow-lg">
+        <h2 class="text-2xl font-semibold text-pink-300 mb-4">Enter Your Fantasies</h2>
+        <p class="text-gray-400 mb-6">Each partner should enter their desires, turn-ons, and fantasies separately. The AI will find the compatible overlaps without revealing individual inputs.</p>
+        
+        <div class="space-y-6">
+          <div>
+            <label for="partnerA" class="block text-sm font-medium text-gray-300 mb-2">Partner A</label>
+            <textarea id="partnerA" [value]="partnerA()" (input)="partnerA.set($any($event.target).value)" rows="5" class="w-full bg-gray-700 border border-gray-600 rounded-md p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition"></textarea>
+            <label for="spicyA" class="block text-sm font-medium text-gray-300 mb-1 mt-2">Spicy Level</label>
+            <select id="spicyA" [value]="spicyLevelA()" (change)="spicyLevelA.set($any($event.target).value)" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2 text-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition">
+              <option value="mild">Mild</option>
+              <option value="medium">Medium</option>
+              <option value="hot">Hot</option>
+              <option value="extra-hot">Extra Hot</option>
+            </select>
+          </div>
+          <div>
+            <label for="partnerB" class="block text-sm font-medium text-gray-300 mb-2">Partner B</label>
+            <textarea id="partnerB" [value]="partnerB()" (input)="partnerB.set($any($event.target).value)" rows="5" class="w-full bg-gray-700 border border-gray-600 rounded-md p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition"></textarea>
+            <label for="spicyB" class="block text-sm font-medium text-gray-300 mb-1 mt-2">Spicy Level</label>
+            <select id="spicyB" [value]="spicyLevelB()" (change)="spicyLevelB.set($any($event.target).value)" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2 text-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition">
+              <option value="mild">Mild</option>
+              <option value="medium">Medium</option>
+              <option value="hot">Hot</option>
+              <option value="extra-hot">Extra Hot</option>
+            </select>
+          </div>
+
+          @if (addPartnerC()) {
+            <div>
+              <label for="partnerC" class="block text-sm font-medium text-gray-300 mb-2">Partner C</label>
+              <textarea id="partnerC" [value]="partnerC()" (input)="partnerC.set($any($event.target).value)" rows="5" class="w-full bg-gray-700 border border-gray-600 rounded-md p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition"></textarea>
+              <label for="spicyC" class="block text-sm font-medium text-gray-300 mb-1 mt-2">Spicy Level</label>
+              <select id="spicyC" [value]="spicyLevelC()" (change)="spicyLevelC.set($any($event.target).value)" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2 text-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition">
+                <option value="mild">Mild</option>
+                <option value="medium">Medium</option>
+                <option value="hot">Hot</option>
+                <option value="extra-hot">Extra Hot</option>
+              </select>
+            </div>
+          }
+
+          <div class="flex items-center justify-between">
+            <button (click)="togglePartnerC()" class="text-sm text-pink-400 hover:text-pink-300">
+              {{ addPartnerC() ? 'Remove Partner C' : 'Add a Third Partner' }}
+            </button>
+
+            <button (click)="findMatch()" [disabled]="!canSubmit() || isLoading()" class="px-6 py-2 bg-pink-600 text-white font-semibold rounded-md hover:bg-pink-700 disabled:bg-pink-800 disabled:cursor-not-allowed disabled:text-gray-400 transition-colors duration-300">
+              @if (isLoading()) {
+                <span class="flex items-center">
+                  <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Analyzing...
+                </span>
+              } @else {
+                <span>Find Match</span>
+              }
+            </button>
+          </div>
+        </div>
+      </section>
+    } @else {
+      <section class="bg-gray-800 p-6 rounded-lg shadow-lg">
+        <h2 class="text-3xl font-bold text-pink-300 mb-4">Your Shared Fantasies</h2>
+        <div class="max-w-none text-gray-300 mb-6 whitespace-pre-wrap">
+          <p>{{ analysis()?.summary }}</p>
+        </div>
+
+        <h3 class="text-2xl font-semibold text-pink-300 mt-8 mb-4">Suggestions for You</h3>
+        <div class="space-y-4">
+          @for (suggestion of analysis()!.suggestions; track suggestion.title) {
+            <div class="bg-gray-700 p-4 rounded-md">
+              <h4 class="font-bold text-lg text-pink-400">{{ suggestion.title }}</h4>
+              <p class="text-gray-300">{{ suggestion.description }}</p>
+            </div>
+          }
+        </div>
+
+        <div class="mt-8">
+          <h3 class="text-2xl font-semibold text-pink-300 mb-4">Visualize Your Fantasies</h3>
+          <div class="flex items-center space-x-4">
+            <input type="text" [(ngModel)]="imagePrompt" placeholder="Enter a prompt for image generation" class="w-full bg-gray-700 border border-gray-600 rounded-md p-3 text-white placeholder-gray-400 focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition">
+            <button (click)="generateImage()" [disabled]="!imagePrompt || isGeneratingImage()" class="px-6 py-2 bg-pink-600 text-white font-semibold rounded-md hover:bg-pink-700 disabled:bg-pink-800 disabled:cursor-not-allowed disabled:text-gray-400 transition-colors duration-300">
+              @if (isGeneratingImage()) {
+                <span class="flex items-center">
+                  <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Generating...
+                </span>
+              } @else {
+                <span>Generate Image</span>
+              }
+            </button>
+          </div>
+
+          @if (generatedImageUrl()) {
+            <div class="mt-4">
+              <img [src]="generatedImageUrl()" alt="Generated Image" class="rounded-lg shadow-lg">
+            </div>
+          }
+
+          @if (imageError()) {
+            <div class="mt-4 bg-red-900 border border-red-700 text-red-200 px-4 py-3 rounded-md" role="alert">
+              <strong class="font-bold">Error:</strong>
+              <span class="block sm:inline ml-2">{{ imageError() }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="mt-8 text-center">
+          <button (click)="reset()" class="px-6 py-2 bg-gray-600 text-white font-semibold rounded-md hover:bg-gray-700 transition-colors duration-300">
+            Start Over
+          </button>
+        </div>
+      </section>
+    }
+
+    @if (error()) {
+      <div class="mt-4 bg-red-900 border border-red-700 text-red-200 px-4 py-3 rounded-md" role="alert">
+        <strong class="font-bold">Error:</strong>
+        <span class="block sm:inline ml-2">{{ error() }}</span>
+      </div>
+    }
+  </div>
+</main>
